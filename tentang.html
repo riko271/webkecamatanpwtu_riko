@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tentang Saya - Kecamatan Purwokerto Utara</title>
+
+    <link rel="icon" href="assets/logobms.png">
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2009ee;
+            --accent: #ffbc00;
+            --bg-light: #f4f7fe;
+        }
+
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg-light); color: #333; overflow-x: hidden; }
+
+        /* ===== NAVBAR ===== */
+        header {
+            background: var(--primary);
+            padding: 15px 25px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .logo a { color: white; text-decoration: none; font-weight: 700; font-size: 20px; }
+        
+        nav ul { display: flex; gap: 15px; list-style: none; align-items: center; margin: 0; }
+        
+        .nav-item-box {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 8px 18px;
+            transition: 0.3s;
+        }
+        .nav-item-box:hover { background: rgba(255, 255, 255, 0.3); }
+        
+        .nav-link-custom {
+            color: var(--accent) !important;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            z-index: 2001;
+        }
+
+        /* ===== RESPONSIVE NAVBAR ===== */
+        @media (max-width: 992px) {
+            .hamburger { display: block; }
+
+            nav {
+                position: fixed;
+                top: 0;
+                right: -100%; /* Sembunyi */
+                width: 280px;
+                height: 100vh;
+                background: var(--primary);
+                transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+                box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+                padding-top: 80px;
+                z-index: 1999;
+            }
+
+            nav.active { right: 0; } /* Tampil */
+
+            nav ul {
+                flex-direction: column;
+                padding: 20px;
+                gap: 20px;
+            }
+
+            .nav-item-box {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* ===== PROFILE SECTION ===== */
+        .profile-container {
+            max-width: 1000px;
+            margin: 60px auto;
+            background: white;
+            border-radius: 30px;
+            overflow: hidden;
+            display: flex;
+            flex-wrap: wrap;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .profile-left {
+            flex: 1; min-width: 350px;
+            background: linear-gradient(135deg, var(--primary), #4e3ae4);
+            padding: 50px;
+            display: flex; flex-direction: column; align-items: center;
+            color: white; text-align: center;
+        }
+        .profile-img {
+            width: 200px; height: 200px;
+            border-radius: 50%;
+            border: 8px solid rgba(255,255,255,0.2);
+            object-fit: cover;
+            margin-bottom: 25px;
+        }
+        .profile-left h2 { font-size: 28px; margin-bottom: 10px; }
+
+        .profile-right { flex: 1.5; padding: 50px; min-width: 350px; }
+        .section-title {
+            color: var(--primary);
+            border-left: 5px solid var(--accent);
+            padding-left: 15px;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        .skill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; }
+        .skill-item {
+            background: #f8faff; padding: 15px; border-radius: 15px;
+            text-align: center; border: 1px solid #e1e7f5; transition: 0.3s;
+        }
+        .skill-item i { font-size: 24px; color: var(--primary); margin-bottom: 10px; display: block; }
+
+        .contact-links { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 30px; }
+        .btn-contact {
+            padding: 12px 25px; border-radius: 12px; text-decoration: none;
+            font-weight: bold; transition: 0.3s; display: flex; align-items: center; gap: 10px;
+        }
+        .btn-wa { background: #25d366; color: white; }
+        .btn-ig { background: linear-gradient(45deg, #f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%); color: white; }
+
+        footer { background: #1e1e1e; color: white; text-align: center; padding: 30px; margin-top: 50px; }
+
+        @media (max-width: 768px) {
+            .profile-container { margin: 20px; border-radius: 20px; }
+            .profile-left, .profile-right { padding: 30px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="assets/logobms.png" height="35" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/b/b2/Lambang_Kabupaten_Banyumas.png'">
+        <a href="index.html">Kecamatan Purwokerto Utara</a>
+    </div>
+
+    <div class="hamburger" id="hamburger">
+        <i class="fas fa-bars"></i>
+    </div>
+
+    <nav id="nav-menu">
+        <ul>
+            <li class="nav-item-box"><a href="index.html" class="nav-link-custom">Beranda</a></li>
+            <li class="nav-item-box"><a href="petadesa.html" class="nav-link-custom">Peta Desa</a></li>
+            <li class="nav-item-box"><a href="kecamatan.html" class="nav-link-custom">Peta Kecamatan</a></li>
+            <li class="nav-item-box"><a href="tentang.html" class="nav-link-custom">Tentang Saya</a></li>
+        </ul>
+    </nav>
+</header>
+
+<div class="container">
+    <div class="profile-container">
+        <div class="profile-left">
+            <img src="assets/profilee.jpg" alt="Foto Profil" class="profile-img" onerror="this.src='https://via.placeholder.com/200?text=Riko'">
+            <h2>Riko Rahma Ardyansah</h2>
+            <p>GIS Specialist</p>
+            <hr style="width: 50px; border: 2px solid var(--accent); margin: 20px 0;">
+            <div style="font-size: 14px; line-height: 1.8;">
+                "Berdedikasi dalam pengembangan visualisasi data spasial untuk kemajuan wilayah."
+            </div>
+        </div>
+
+        <div class="profile-right">
+            <h4 class="section-title">BIO SINGKAT</h4>
+            <p style="color: #666; margin-bottom: 30px;">
+                Halo! Saya adalah seorang pengembang sistem informasi geografis yang berfokus pada pemetaan wilayah Kecamatan Purwokerto Utara. 
+                Melalui proyek ini, saya bertujuan untuk mempermudah akses informasi dan potensi desa secara digital dan interaktif.
+            </p>
+
+            <h4 class="section-title">KEAHLIAN TEKNIS</h4>
+            <div class="skill-grid">
+                <div class="skill-item">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <span>QGIS & ArcGIS</span>
+                </div>
+                <div class="skill-item">
+                    <i class="fab fa-js-square"></i>
+                    <span>Leaflet.js</span>
+                </div>
+                <div class="skill-item">
+                    <i class="fab fa-html5"></i>
+                    <span>HTML & CSS</span>
+                </div>
+                <div class="skill-item">
+                    <i class="fas fa-database"></i>
+                    <span>GeoJSON</span>
+                </div>
+            </div>
+
+            <h4 class="section-title" style="margin-top: 40px;">HUBUNGI SAYA</h4>
+            <div class="contact-links">
+                <a href="https://wa.me/628123456789" class="btn-contact btn-wa">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="https://instagram.com/rikoardyns" class="btn-contact btn-ig">
+                    <i class="fab fa-instagram"></i> Instagram
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>&copy; 2026 GIS Kecamatan Purwokerto Utara - By Riko Rahma Ardyansah <i class="fas fa-heart" style="color: #ffffffff;"></i> untuk Purwokerto</p>
+</footer>
+
+<script>
+    const hamburger = document.getElementById('hamburger');
+    const navMenu = document.getElementById('nav-menu');
+
+    // Memastikan klik pada hamburger memicu class 'active'
+    hamburger.addEventListener('click', (e) => {
+        e.stopPropagation(); // Mencegah klik tembus ke dokumen
+        navMenu.classList.toggle('active');
+        
+        const icon = hamburger.querySelector('i');
+        icon.classList.toggle('fa-bars');
+        icon.classList.toggle('fa-times');
+    });
+
+    // Menutup menu jika mengklik area di luar nav saat terbuka
+    document.addEventListener('click', (e) => {
+        if (navMenu.classList.contains('active') && !navMenu.contains(e.target) && !hamburger.contains(e.target)) {
+            navMenu.classList.remove('active');
+            const icon = hamburger.querySelector('i');
+            icon.classList.add('fa-bars');
+            icon.classList.remove('fa-times');
+        }
+    });
+
+    // Menutup menu jika salah satu link diklik
+    document.querySelectorAll('.nav-link-custom').forEach(link => {
+        link.addEventListener('click', () => {
+            navMenu.classList.remove('active');
+            const icon = hamburger.querySelector('i');
+            icon.classList.add('fa-bars');
+            icon.classList.remove('fa-times');
+        });
+    });
+</script>
+</body>
+</html>

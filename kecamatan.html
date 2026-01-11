@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Peta Kecamatan Purwokerto Utara</title>
+
+    <link rel="icon" href="assets/logobms.png">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <style>
+        :root {
+            --primary-color: #1a5490;
+            --secondary-color: #2575fc;
+            --accent-color: #ffbc00;
+        }
+
+        html, body { height: 100%; margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, sans-serif; }
+
+        /* NAVBAR & HAMBURGER */
+        .navbar {
+            background: rgba(32, 9, 238, 0.95);
+            backdrop-filter: blur(12px);
+            z-index: 1050;
+            padding: 0.8rem 1rem;
+        }
+        .navbar-brand { font-weight: 700; color: #fff!important; display: flex; gap: 10px; align-items: center; }
+        .nav-link { color: #fff!important; font-weight: 600; margin-right: 15px; border-radius: 8px; transition: 0.3s; }
+        .nav-link:hover, .nav-link.active { color: var(--accent-color)!important; }
+
+        /* MAP AREA */
+        #map { position: absolute; top: 70px; bottom: 0; left: 0; right: 0; z-index: 1; }
+
+        /* SIDEBAR LEFT */
+        .sidebar {
+            position: absolute; top: 90px; left: 20px; width: 320px;
+            background: #ffffff; border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            z-index: 999; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .sidebar.collapsed { transform: translateX(-400px); }
+        .sidebar-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: #fff; padding: 15px; border-radius: 16px 16px 0 0; font-weight: 700;
+        }
+        .sidebar-content { padding: 20px; }
+
+        /* TOGGLE BUTTON SIDEBAR */
+        .toggle-btn {
+            position: absolute; top: 90px; left: 355px; width: 44px; height: 44px;
+            border-radius: 12px; background: white; border: none;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2); z-index: 1000; transition: 0.4s;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+        }
+        .sidebar.collapsed + .toggle-btn { left: 20px; }
+
+        /* RIGHT CONTROLS */
+        .map-controls {
+            position: absolute; right: 20px; top: 90px;
+            display: flex; flex-direction: column; gap: 10px; z-index: 1000;
+        }
+        .ctrl-btn {
+            width: 46px; height: 46px; border-radius: 12px; background: #fff; border: none;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.2); display: flex; align-items: center;
+            justify-content: center; cursor: pointer; transition: 0.2s; color: var(--primary-color);
+        }
+
+        .coords {
+            position: absolute; right: 20px; bottom: 20px;
+            background: rgba(255,255,255,0.9); padding: 8px 15px; border-radius: 12px;
+            font-family: monospace; font-weight: bold; font-size: 13px;
+            z-index: 1000; border: 1px solid #ddd;
+        }
+
+        .custom-tooltip {
+            background: rgba(26, 84, 144, 0.9); color: white;
+            border: none; border-radius: 5px; padding: 5px 10px; font-weight: 600;
+        }
+
+        /* MOBILE OPTIMIZATION */
+        @media(max-width: 768px) {
+            .sidebar { width: calc(100% - 40px); max-height: 40vh; overflow-y: auto; }
+            .sidebar.collapsed { transform: translateY(-150%); }
+            .toggle-btn { top: 75px; left: 20px !important; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top shadow">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="index.html">
+            <img src="assets/logobms.png" height="35" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/b/b2/Lambang_Kabupaten_Banyumas.png'">
+            Kecamatan Purwokerto Utara
+        </a>
+        <button class="navbar-toggler text-white" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="navContent">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="index.html">Beranda</a></li>
+                <li class="nav-item"><a class="nav-link" href="petadesa.html">Peta Desa</a></li>
+                <li class="nav-item"><a class="nav-link active" href="kecamatan.html">Peta Kecamatan</a></li>
+                <li class="nav-item"><a class="nav-link" href="tentang.html">Tentang Saya</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div id="map"></div>
+
+<div class="sidebar shadow" id="sidebar">
+    <div class="sidebar-header">
+        <span><i class="fas fa-city me-2"></i> Eksplorasi Kecamatan</span>
+    </div>
+    <div class="sidebar-content">
+        <h5 id="info-title" class="fw-bold text-primary mb-1">Purwokerto Utara</h5>
+        <p class="text-muted small mb-4">Arahkan kursor ke wilayah desa atau klik marker point.</p>
+        
+        <div class="p-3 bg-light rounded-3 border-start border-4 border-primary shadow-sm mb-3">
+            <small class="text-uppercase fw-bold text-muted d-block" style="font-size: 10px;">Desa Aktif</small>
+            <span id="stat-nama" class="h6 fw-bold mb-0">Sorot Wilayah...</span>
+        </div>
+
+        <div class="alert alert-info small border-0 shadow-sm">
+            <i class="fas fa-info-circle me-2"></i> Klik tombol <b>chevron</b> untuk menyembunyikan panel ini.
+        </div>
+    </div>
+</div>
+<button class="toggle-btn" id="toggle"><i class="fas fa-chevron-left"></i></button>
+
+<div class="map-controls">
+    <button class="ctrl-btn" id="home" title="Reset Pandangan"><i class="fas fa-compass fa-lg"></i></button>
+    <button class="ctrl-btn" id="zin"><i class="fas fa-plus"></i></button>
+    <button class="ctrl-btn" id="zout"><i class="fas fa-minus"></i></button>
+</div>
+
+<div class="coords" id="coords">Lat: - | Lng: -</div>
+
+<script src="data/sumampir.js"></script>
+<script src="data/bobosan.js"></script>
+<script src="data/bancarkembar.js"></script>
+<script src="data/grendeng.js"></script>
+<script src="data/pabuaran.js"></script>
+<script src="data/karangwangkal.js"></script>
+<script src="data/purwanegara.js"></script>
+
+<script src="data/point_sumampir.js"></script>
+<script src="data/point_bobosan.js"></script>
+<script src="data/point_bancarkembar.js"></script>
+<script src="data/point_grendeng.js"></script>
+<script src="data/point_pabuaran.js"></script>
+<script src="data/point_karangwangkal.js"></script>
+<script src="data/point_purwanegara.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // --- KONFIGURASI PETA ---
+    const map = L.map('map', { zoomControl: false }).setView([-7.4042, 109.2468], 14);
+
+    L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 22,
+        attribution: 'Google Hybrid Maps'
+    }).addTo(map);
+
+    const daftarWarna = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899'];
+    const layersDesa = {};
+
+    // --- LOGIKA LOAD POLYGON DESA ---
+    const sumberPolygon = {
+        'sumampir': typeof dataSumampir !== 'undefined' ? dataSumampir : null,
+        'bobosan': typeof dataBobosan !== 'undefined' ? dataBobosan : null,
+        'bancarkembar': typeof dataBancarkembar !== 'undefined' ? dataBancarkembar : null,
+        'grendeng': typeof dataGrendeng !== 'undefined' ? dataGrendeng : null,
+        'pabuaran': typeof dataPabuaran !== 'undefined' ? dataPabuaran : null,
+        'karangwangkal': typeof dataKarangwangkal !== 'undefined' ? dataKarangwangkal : null,
+        'purwanegara': typeof dataPurwanegara !== 'undefined' ? dataPurwanegara : null
+    };
+
+    function highlightWilayah(e) {
+        const layer = e.target;
+        layer.setStyle({ weight: 5, color: '#ffffff', fillOpacity: 0.8 });
+        const props = layer.feature.properties;
+        const nama = props.Nama || props.nama || layer.slug;
+        document.getElementById('stat-nama').innerText = "Desa " + nama.toUpperCase();
+    }
+
+    function resetWilayah(e) {
+        layersDesa[e.target.slug].resetStyle(e.target);
+        document.getElementById('stat-nama').innerText = "Sorot Wilayah...";
+    }
+
+    Object.keys(sumberPolygon).forEach((slug, index) => {
+        if (sumberPolygon[slug]) {
+            layersDesa[slug] = L.geoJSON(sumberPolygon[slug], {
+                style: {
+                    fillColor: daftarWarna[index % daftarWarna.length],
+                    weight: 2, color: 'white', fillOpacity: 0.5
+                },
+                onEachFeature: (feature, layer) => {
+                    layer.slug = slug;
+                    layer.on({
+                        mouseover: highlightWilayah,
+                        mouseout: resetWilayah,
+                        click: (e) => map.fitBounds(e.target.getBounds())
+                    });
+                    layer.bindTooltip("Desa " + (feature.properties.Nama || slug), { sticky: true, className: 'custom-tooltip' });
+                }
+            }).addTo(map);
+        }
+    });
+
+    // --- LOGIKA LOAD POINT FASILITAS (7 DESA) ---
+    const sumberPoint = {
+        'sumampir': typeof pointSumampir !== 'undefined' ? pointSumampir : null,
+        'bobosan': typeof pointBobosan !== 'undefined' ? pointBobosan : null,
+        'bancarkembar': typeof pointBancarkembar !== 'undefined' ? pointBancarkembar : null,
+        'grendeng': typeof pointGrendeng !== 'undefined' ? pointGrendeng : null,
+        'pabuaran': typeof pointPabuaran !== 'undefined' ? pointPabuaran : null,
+        'karangwangkal': typeof pointKarangwangkal !== 'undefined' ? pointKarangwangkal : null,
+        'purwanegara': typeof pointPurwanegara !== 'undefined' ? pointPurwanegara : null
+    };
+
+const markerIcon = L.icon({
+        // Ganti URL di bawah dengan salah satu link ikon di atas
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/619/619153.png', 
+        iconSize: [20, 20], // Ukuran sedikit diperbesar agar detail rumah terlihat
+        iconAnchor: [17, 35], // Titik tumpu ikon (tengah bawah)
+        popupAnchor: [0, -35] // Posisi popup agar tepat di atas ikon
+    });
+    
+    Object.keys(sumberPoint).forEach(slug => {
+        const data = sumberPoint[slug];
+        if (data) {
+            L.geoJSON(data, {
+                pointToLayer: (feature, latlng) => L.marker(latlng, { icon: markerIcon }),
+                onEachFeature: (feature, layer) => {
+                    layer.bindPopup(`
+                        <div style="font-family: 'Segoe UI';">
+                            <b class="text-primary">${feature.properties.Nama || 'Fasilitas'}</b><br>
+                            <small class="text-muted">Wilayah: Desa ${slug.toUpperCase()}</small>
+                        </div>
+                    `);
+                }
+            }).addTo(map);
+        }
+    });
+
+    // --- FUNGSI UI & NAVIGASI ---
+    document.getElementById('toggle').onclick = () => {
+        const sb = document.getElementById('sidebar');
+        const icon = document.querySelector('#toggle i');
+        sb.classList.toggle('collapsed');
+        icon.classList.toggle('fa-chevron-left');
+        icon.classList.toggle('fa-chevron-right');
+        setTimeout(() => map.invalidateSize(), 400);
+    };
+
+    document.getElementById('home').onclick = () => {
+        const activeLayers = Object.values(layersDesa).filter(l => l !== null);
+        if (activeLayers.length > 0) {
+            const group = new L.featureGroup(activeLayers);
+            map.fitBounds(group.getBounds(), { padding: [40, 40] });
+        }
+    };
+
+    document.getElementById('zin').onclick = () => map.zoomIn();
+    document.getElementById('zout').onclick = () => map.zoomOut();
+
+    map.on('mousemove', (e) => {
+        document.getElementById('coords').innerHTML = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
+    });
+
+    window.onload = () => {
+        setTimeout(() => document.getElementById('home').click(), 500);
+    };
+</script>
+</body>
+</html>

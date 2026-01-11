@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta Desa Purwokerto Utara</title>
+
+<link rel="icon" href="assets/logobms.png">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+:root {
+  --accent1: #1a5490;
+  --accent2: #2575fc;
+  --bg-sidebar: #ffffff;
+}
+
+html, body { height: 100%; margin: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+
+/* NAVBAR */
+.navbar {
+  background: rgba(32, 9, 238, 0.95);
+  backdrop-filter: blur(12px);
+  z-index: 1050;
+  padding: 0.8rem 1rem;
+}
+.navbar-brand { font-weight: 700; color: #fff!important; display: flex; gap: 10px; align-items: center; }
+.navbar-brand img { height: 35px; }
+.nav-link { color: #fff!important; font-weight: 600; border-radius: 8px; transition: 0.3s; }
+.nav-link:hover { background: rgba(255,255,255,0.1); color: #ffbc00!important; }
+
+/* PETA */
+#map { position: absolute; top: 70px; bottom: 0; left: 0; right: 0; z-index: 1; background: #f8f9fa; }
+
+/* SIDEBAR */
+.sidebar {
+  position: absolute; top: 90px; left: 20px; width: 320px;
+  background: var(--bg-sidebar); border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+  z-index: 999; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.sidebar.collapsed { transform: translateX(-400px); }
+.sidebar-header {
+  background: linear-gradient(135deg, var(--accent1), var(--accent2));
+  color: #fff; padding: 15px; border-radius: 16px 16px 0 0; font-weight: 700;
+}
+.sidebar-content { padding: 20px; }
+
+/* TOMBOL KONTROL */
+.toggle-btn {
+  position: absolute; top: 90px; left: 355px; width: 44px; height: 44px;
+  border-radius: 12px; background: white; border: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2); z-index: 1000; transition: 0.4s;
+}
+.sidebar.collapsed + .toggle-btn { left: 20px; }
+
+.map-controls {
+  position: absolute; right: 20px; top: 90px;
+  display: flex; flex-direction: column; gap: 10px; z-index: 1000;
+}
+.ctrl {
+  width: 46px; height: 46px; border-radius: 12px; background: #fff; border: none;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2); display: flex; align-items: center;
+  justify-content: center; cursor: pointer; transition: 0.2s;
+}
+.ctrl:hover { background: #f0f0f0; transform: translateY(-2px); }
+
+.coords {
+  position: absolute; right: 20px; bottom: 20px;
+  background: rgba(255,255,255,0.9); padding: 8px 15px; border-radius: 12px;
+  font-family: monospace; font-size: 13px; font-weight: bold;
+  z-index: 1000; border: 1px solid #ddd;
+}
+
+@media(max-width:768px) { .sidebar { width: 85%; left: 7.5%; } .toggle-btn { display: none; } }
+
+/* Sidebar Default */
+.sidebar {
+    position: absolute;
+    top: 80px;
+    left: 20px;
+    width: 300px;
+    height: auto;
+    z-index: 1000;
+    background: white;
+    border-radius: 15px;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Tombol Toggle Posisi Menempel di Sidebar */
+.toggle-btn {
+    position: absolute;
+    top: 90px; /* Sejajar dengan bagian atas sidebar */
+    left: 320px; /* Tepat di sebelah kanan sidebar (300px + 20px gap) */
+    z-index: 1001;
+    background: #2009ee;
+    color: white;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transition: all 0.4s ease;
+}
+
+/* KONDISI SAAT SEMBUNYI (HIDDEN) */
+.sidebar.hidden {
+    left: -320px; /* Geser keluar layar kiri */
+}
+
+.sidebar.hidden + .toggle-btn {
+    left: 10px; /* Tombol pindah ke pojok kiri saat sidebar sembunyi */
+}
+
+/* Penyesuaian Mobile */
+@media (max-width: 768px) {
+    .sidebar {
+        width: calc(100% - 40px);
+        max-height: 40vh;
+    }
+    .toggle-btn {
+        top: 20px; /* Pindahkan agak ke atas di mobile agar tidak tertutup */
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg fixed-top shadow">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="#">
+      <img src="assets/logobms.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/b/b2/Lambang_Kabupaten_Banyumas.png'">
+      Peta Purwokerto Utara
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="nav" class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="index.html">Beranda</a></li>
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle active text-warning" data-bs-toggle="dropdown" href="#">Pilih Desa</a>
+          <ul class="dropdown-menu dropdown-menu-end shadow">
+            <li><a class="dropdown-item desa-item active" data-desa="sumampir" href="#">Desa Sumampir</a></li>
+            <li><a class="dropdown-item desa-item" data-desa="bobosan" href="#">Desa Bobosan</a></li>
+            <li><a class="dropdown-item desa-item" data-desa="bancarkembar" href="#">Desa Bancarkembar</a></li>
+            <li><a class="dropdown-item desa-item" data-desa="grendeng" href="#">Desa Grendeng</a></li>
+          </ul>
+        <li class="nav-item"><a class="nav-link" href="kecamatan.html">Peta Kecamatan</a></li>
+
+        </li>
+        <li class="nav-item"><a class="nav-link" href="tentang.html">Tentang Saya</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div id="map"></div>
+
+<div class="sidebar shadow" id="sidebar">
+  <div class="sidebar-header">
+    <span><i class="fas fa-layer-group me-2"></i> Informasi Wilayah</span>
+  </div>
+  <div class="sidebar-content">
+    <h5 id="info-title" class="fw-bold text-primary mb-1">Memuat Peta...</h5>
+    <p class="text-muted small mb-3">Batas administrasi, RT/RW, dan fasilitas umum.</p>
+    <div class="p-3 bg-light rounded-3 border-start border-4 border-primary shadow-sm">
+      <small class="text-uppercase fw-bold text-muted d-block" style="font-size: 10px;">Nama Desa</small>
+      <span id="stat-nama" class="h6 fw-bold mb-0">-</span>
+    </div>
+  </div>
+</div>
+<button class="toggle-btn" id="toggle"><i class="fas fa-chevron-left"></i></button>
+
+<div class="map-controls">
+  <button class="ctrl" id="home" title="Reset View"><i class="fas fa-sync-alt"></i></button>
+  <button class="ctrl" id="zin"><i class="fas fa-plus"></i></button>
+  <button class="ctrl" id="zout"><i class="fas fa-minus"></i></button>
+</div>
+<div class="coords" id="coords">Lat: - | Lng: -</div>
+
+<script src="data/sumampir.js"></script>
+<script src="data/rw_sumampir.js"></script>
+<script src="data/rt_sumampir.js"></script>
+<script src="data/line_sumampir.js"></script>
+<script src="data/lineee_sumampir.js"></script>
+
+<script src="data/point_sumampir.js"></script>
+<script src="data/bobosan.js"></script>
+<script src="data/point_bobosan.js"></script>
+<script src="data/bancarkembar.js"></script>
+<script src="data/point_bancarkembar.js"></script>
+<script src="data/grendeng.js"></script>
+<script src="data/point_grendeng.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// 1. INISIALISASI PETA
+const map = L.map('map', { zoomControl: false }).setView([-7.4042, 109.2468], 14);
+
+L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+  maxZoom: 22,
+  attribution: '&copy; Google Maps Hybrid'
+}).addTo(map);
+
+// 2. VARIABEL PENAMPUNG LAYER
+let layerPoligon = null, layerPoint = null, layerLine = null, layerRW = null, layerRT = null;
+
+// 3. DAFTAR WARNA & MAPPING DATA
+const warnaDesa = {
+  'sumampir': '#3b82f6',     // Biru
+  'bobosan': '#10b981',      // Hijau
+  'bancarkembar': '#f59e0b', // Oranye
+  'grendeng': '#8b5cf6'      // Ungu
+};
+
+const poligonDesa = {
+  'sumampir': typeof dataSumampir !== 'undefined' ? dataSumampir : null,
+  'bobosan': typeof dataBobosan !== 'undefined' ? dataBobosan : null,
+  'bancarkembar': typeof dataBancarkembar !== 'undefined' ? dataBancarkembar : null,
+  'grendeng': typeof dataGrendeng !== 'undefined' ? dataGrendeng : null
+};
+
+const titikDesa = {
+  'sumampir': typeof pointSumampir !== 'undefined' ? pointSumampir : null,
+  'bobosan': typeof pointBobosan !== 'undefined' ? pointBobosan : null,
+  'bancarkembar': typeof pointBancarkembar !== 'undefined' ? pointBancarkembar : null,
+  'grendeng': typeof pointGrendeng !== 'undefined' ? pointGrendeng : null
+};
+
+// 4. FUNGSI LOAD DESA
+function loadDesa(slug) {
+  // Hapus semua layer yang ada
+  [layerPoligon, layerPoint, layerLine, layerRW, layerRT].forEach(layer => {
+    if (layer) map.removeLayer(layer);
+  });
+
+  // A. LOAD POLIGON UTAMA
+  if (poligonDesa[slug]) {
+    layerPoligon = L.geoJSON(poligonDesa[slug], {
+      style: {
+        color: 'white', weight: 3, 
+        fillColor: warnaDesa[slug] || '#333', 
+        fillOpacity: 0.4, dashArray: '5, 5'
+      },
+      onEachFeature: (feature, layer) => {
+        const n = feature.properties.Nama || feature.properties.nama || feature.properties.NAME_4 || slug.toUpperCase();
+        layer.bindPopup(`<b>Desa ${n}</b>`);
+        document.getElementById('stat-nama').innerText = n;
+        document.getElementById('info-title').innerText = "Desa " + n;
+      }
+    }).addTo(map);
+    map.fitBounds(layerPoligon.getBounds(), { padding: [40, 40], animate: true });
+  }
+
+// B. KHUSUS SUMAMPIR: LOAD RT/RW & JALAN
+  if (slug === 'sumampir') {
+    // Fungsi untuk menghasilkan warna unik berdasarkan string/nama
+    const getColor = (str) => {
+      const colors = ['#e6194B', '#3cb44b', '#ffe119', '#4363d8', '#f58231', '#911eb4', '#42d4f4', '#f032e6', '#bfef45', '#fabed4', '#469990', '#dcbeff', '#9A6324'];
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      }
+      return colors[Math.abs(hash) % colors.length];
+    };
+
+    // Layer RW (Warna Berbeda tiap RW)
+    if (typeof dataRWSumampir !== 'undefined') {
+      layerRW = L.geoJSON(dataRWSumampir, {
+        style: (feature) => {
+          const namaRW = feature.properties.RW || feature.properties.Nama || "RW";
+          return { 
+            color: getColor(namaRW), 
+            weight: 3, 
+            dashArray: '5, 10', 
+            fillColor: getColor(namaRW), 
+            fillOpacity: 1
+          };
+        },
+        onEachFeature: (f, l) => l.bindPopup("<b>RW: " + (f.properties.RW || f.properties.Nama) + "</b>")
+      }).addTo(map);
+    }
+
+    // Layer RT (Warna Berbeda tiap RT)
+    if (typeof dataRTSumampir !== 'undefined') {
+      layerRT = L.geoJSON(dataRTSumampir, {
+        style: (feature) => {
+          const namaRT = feature.properties.RT || feature.properties.Nama || "RT";
+          return { 
+            color: getColor(namaRT), 
+            weight: 1.5, 
+            fillColor: getColor(namaRT), 
+            fillOpacity: 0.3 
+          };
+        },
+        onEachFeature: (f, l) => l.bindPopup("<b>RT: " + (f.properties.RT || f.properties.Nama) + "</b>")
+      }).addTo(map);
+    }
+
+    // Layer Jalan (Line)
+    if (typeof lineSumampir !== 'undefined') {
+      layerLine = L.geoJSON(lineSumampir, { 
+        style: { color: '#ffffff', weight: 2, opacity: 0.7 } 
+      }).addTo(map);
+    }
+  }
+  // C. LOAD POINT (MARKER)
+  if (titikDesa[slug]) {
+    layerPoint = L.geoJSON(titikDesa[slug], {
+      onEachFeature: (feature, layer) => {
+        // Deteksi 'Nama' (N besar) atau 'nama' (n kecil)
+        const pName = feature.properties.Nama || feature.properties.nama || "Fasilitas Umum";
+        layer.bindPopup(`<b>${pName}</b>`);
+      }
+    }).addTo(map);
+  }
+}
+
+// 5. EVENT LISTENERS
+window.onload = () => loadDesa('sumampir');
+
+document.querySelectorAll('.desa-item').forEach(item => {
+  item.onclick = (e) => {
+    e.preventDefault();
+    document.querySelectorAll('.desa-item').forEach(el => el.classList.remove('active'));
+    item.classList.add('active');
+    loadDesa(item.getAttribute('data-desa'));
+  };
+});
+
+document.getElementById('toggle').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  setTimeout(() => map.invalidateSize(), 400);
+};
+
+document.getElementById('zin').onclick = () => map.zoomIn();
+document.getElementById('zout').onclick = () => map.zoomOut();
+document.getElementById('home').onclick = () => {
+  const active = document.querySelector('.desa-item.active').getAttribute('data-desa');
+  loadDesa(active);
+};
+
+map.on('mousemove', (e) => {
+  document.getElementById('coords').innerHTML = `Lat: ${e.latlng.lat.toFixed(5)} | Lng: ${e.latlng.lng.toFixed(5)}`;
+});
+
+const sidebar = document.getElementById('sidebar');
+const toggleBtn = document.getElementById('toggle');
+const icon = toggleBtn.querySelector('i');
+
+toggleBtn.addEventListener('click', () => {
+    // Tambah/Hapus class hidden
+    sidebar.classList.toggle('hidden');
+    
+    // Animasi Ganti Ikon
+    if (sidebar.classList.contains('hidden')) {
+        icon.classList.replace('fa-chevron-left', 'fa-chevron-right');
+        toggleBtn.style.backgroundColor = '#ffbc00'; // Berubah kuning saat tertutup agar menarik perhatian
+    } else {
+        icon.classList.replace('fa-chevron-right', 'fa-chevron-left');
+        toggleBtn.style.backgroundColor = '#2009ee';
+    }
+});
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profil Kecamatan Purwokerto Utara</title>
+
+<link rel="icon" href="assets/logobms.png">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f8fafc;color:#1f2933}
+
+/* ===== NAVBAR ===== */
+header{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:14px 20px;background:#1e3a8a;color:#fff;
+  position:sticky;top:0;z-index:1000
+}
+.logo img{height:42px}
+nav ul{display:flex;gap:20px;list-style:none}
+nav a{color:#fff;text-decoration:none;font-weight:500}
+
+.dropdown{position:relative}
+.dropdown-menu{
+  display:none;position:absolute;top:35px;
+  background:#fff;min-width:180px;border-radius:6px;
+  box-shadow:0 4px 10px rgba(0,0,0,.15)
+}
+.dropdown-menu a{color:#1f2933;padding:10px 14px;display:block}
+.dropdown:hover .dropdown-menu{display:block}
+
+.hamburger{display:none;font-size:26px;cursor:pointer}
+
+/* ===== HERO ===== */
+.hero{
+  min-height:90vh;
+  position:relative;
+  display:flex;
+  align-items:center;
+  padding:40px 20px;
+  color:white;
+  background:
+    linear-gradient(120deg,#1e3a8a,#2563eb,#0ea5e9);
+  background-size:300% 300%;
+  animation:gradientMove 10s ease infinite;
+  overflow:hidden;
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:url("assets/logo.jpg") center/cover no-repeat;
+  opacity:.25;
+  z-index:0;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  width:400px;
+  height:400px;
+  background:rgba(255,255,255,.15);
+  border-radius:50%;
+  top:-100px;
+  right:-100px;
+  filter:blur(80px);
+}
+
+.hero-content{
+  position:relative;
+  z-index:1;
+}
+
+@keyframes gradientMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+.hero{
+  position:relative;
+  background:
+    linear-gradient(rgba(30,58,138,.8),rgba(30,58,138,.9)),
+    url("assets/hero.jpg") center/cover no-repeat;
+}
+
+
+/* ===== STAT ===== */
+.stats{
+  padding:60px 20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:20px;background:#eef2ff
+}
+.stat-card{
+  background:#fff;padding:25px;text-align:center;
+  border-radius:16px;
+  box-shadow:0 6px 15px rgba(0,0,0,.08)
+}
+.stat-card h2{font-size:34px;color:#1e3a8a}
+.stat-card p{margin-top:8px;font-weight:500}
+
+/* ===== CAMAT ===== */
+.camat{
+  padding:60px 20px;display:flex;gap:30px;
+  align-items:center;max-width:1000px;margin:auto
+}
+.camat img{
+  width:220px;border-radius:16px;
+  box-shadow:0 8px 20px rgba(0,0,0,.15)
+}
+.camat-info h3{font-size:26px}
+.camat-info button{
+  margin-top:14px;padding:10px 18px;
+  border:none;background:#1e3a8a;color:#fff;
+  border-radius:8px;cursor:pointer
+}
+#camat-desc{display:none;margin-top:12px;line-height:1.6}
+
+/* ===== GEOGRAFI ===== */
+.geo{
+  max-width:1000px;margin:60px auto;padding:0 20px;
+  opacity:0;transform:translateY(40px);
+  transition:all .8s ease
+}
+.geo.show{opacity:1;transform:translateY(0)}
+.geo h2{
+  font-size:28px;margin-bottom:20px;color:#1e3a8a
+}
+.geo-box{
+  background:#fff;padding:25px;border-radius:16px;
+  box-shadow:0 6px 15px rgba(0,0,0,.08)
+}
+.geo-box ul{margin-top:12px;line-height:1.8}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:768px){
+  nav{display:none;position:absolute;top:60px;right:0;width:100%;background:#1e3a8a}
+  nav ul{flex-direction:column;padding:20px}
+  .hamburger{display:block}
+  .hero h1{font-size:32px}
+  .camat{flex-direction:column;text-align:center}
+}
+
+/* ===== GEO UPGRADE ===== */
+.geo-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:20px;
+}
+
+.geo-card{
+  background:#fff;
+  padding:25px;
+  border-radius:16px;
+  text-align:center;
+  box-shadow:0 6px 15px rgba(0,0,0,.08);
+  opacity:0;
+  transform:translateY(30px);
+  transition:.8s ease;
+}
+
+.geo.show .geo-card{
+  opacity:1;
+  transform:translateY(0);
+}
+
+.geo-card h4{
+  margin:12px 0 6px;
+  color:#1e3a8a;
+}
+
+.compass{
+  font-size:34px;
+  animation:spin 6s linear infinite;
+}
+
+@keyframes spin{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+
+/* ===== FOOTER ===== */
+footer{
+  background:#1e3a8a;
+  color:#fff;
+  padding:40px 20px;
+}
+
+.footer-grid{
+  max-width:1100px;
+  margin:auto;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:30px;
+}
+
+footer a{
+  color:#e0e7ff;
+  text-decoration:none;
+  display:block;
+  margin:6px 0;
+}
+
+.socials a{
+  font-size:22px;
+  margin-right:10px;
+}
+
+.footer-bottom{
+  text-align:center;
+  margin-top:30px;
+  font-size:14px;
+  opacity:.8;
+}
+
+/* ===== STATISTIK UPGRADE ===== */
+.stat-icon{
+  font-size:34px;
+  margin-bottom:10px;
+}
+
+.stat-card small{
+  display:block;
+  margin-top:4px;
+  font-size:13px;
+  color:#64748b;
+}
+
+.stat-card{
+  position:relative;
+  transition:.3s ease;
+}
+
+.stat-card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 12px 25px rgba(0,0,0,.15);
+}
+
+/* PROGRESS BAR */
+.progress{
+  height:6px;
+  background:#e5e7eb;
+  border-radius:6px;
+  margin-top:14px;
+  overflow:hidden;
+}
+
+.progress span{
+  display:block;
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,#1e3a8a,#2563eb);
+  border-radius:6px;
+  transition:width 1.5s ease;
+}
+
+
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="logo">
+    <a href="#"><img src="assets/logobms.png"></a>
+  </div>
+
+  <nav id="nav-menu">
+    <ul>
+      <li><a href="#beranda">Beranda</a></li>
+        <a href="petadesa.html">Peta Desa </a>
+      </li>
+      <li><a href="kecamatan.html">Peta Kecamatan</a></li>
+      <li><a href="tentang.html">Tentang Saya</a></li>
+    </ul>
+  </nav>
+
+  <div class="hamburger" onclick="toggleMenu()">☰</div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="beranda">
+  <div class="hero-content">
+    <h1>Selamat Datang di Web Geografis Kecamatan Purwokerto Utara</h1>
+    <p>Website informasi wilayah, potensi desa, dan layanan publik.</p>
+  </div>
+
+</section>
+
+<!-- ===== STAT ===== -->
+<section class="stats" id="stats">
+  <div class="stat-card">
+    <div class="stat-icon">👥</div>
+    <h2 class="counter" data-target="10.529">0</h2>
+    <p>Jumlah Penduduk</p>
+    <small>Data Tahun 2025</small>
+    <div class="progress">
+      <span style="--value:80%"></span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">🏠</div>
+    <h2 class="counter" data-target="8542">0</h2>
+    <p>Kepala Keluarga</p>
+    <small>Data Tahun 2025</small>
+    <div class="progress">
+      <span style="--value:70%"></span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">🗺️</div>
+    <h2 class="counter" data-target="9001">0</h2>
+    <p>Luas Wilayah (km²)</p>
+    <small>Total Area</small>
+    <div class="progress">
+      <span style="--value:60%"></span>
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-icon">🏘️</div>
+    <h2 class="counter" data-target="7">0</h2>
+    <p>Jumlah Desa</p>
+    <small>Wilayah Administratif</small>
+    <div class="progress">
+      <span style="--value:90%"></span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CAMAT ===== -->
+<section class="camat">
+  <img src="assets/camat.jpg">
+  <div class="camat-info">
+    <h3>Drs. Dwi Nur Wijayanto, MPP., M.Eng</h3>
+    <p>Camat Kecamatan Purwokerto Utara</p>
+    <button onclick="toggleCamat()">Info Selengkapnya</button>
+    <div id="camat-desc">
+      <p>Purwokerto Utara adalah salah satu dari empat kecamatan yang membentuk wilayah perkotaan yang sangat strategis di Kabupaten Banyumas, Jawa Tengah. Dikenal sebagai pusat pendidikan di Purwokerto, wilayah ini memiliki karakteristik campuran antara area pemukiman yang padat, kuliner dan lngkungan akademis yang dinamis.Camat bertugas mengoordinasikan pemerintahan dan pelayanan publik. Memiliki 7 wilayah Administratif yaitu Desa Bobosan
+Purwanegara
+Bancarkembar
+Sumampir
+Pabuwaran
+Grendeng
+Karangwangkal</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GEOGRAFI ===== -->
+<section class="geo" id="geo">
+  <h2>Geografi & Batas Wilayah</h2>
+
+  <div class="geo-grid">
+    <div class="geo-card">
+      <div class="compass north">🧭</div>
+      <h4>Utara</h4>
+      <p>Kecamatan Baturraden</p>
+    </div>
+
+    <div class="geo-card">
+      <div class="compass south">🧭</div>
+      <h4>Selatan</h4>
+      <p>Kecamatan Purwokerto Timur</p>
+    </div>
+
+    <div class="geo-card">
+      <div class="compass east">🧭</div>
+      <h4>Timur</h4>
+      <p>Kecamatan Sumbang</p>
+    </div>
+
+    <div class="geo-card">
+      <div class="compass west">🧭</div>
+      <h4>Barat</h4>
+      <p>Kecamatan Kedungbanteng</p>
+    </div>
+  </div>
+</section>
+
+<script>
+function toggleMenu(){
+  const nav=document.getElementById("nav-menu");
+  nav.style.display=nav.style.display==="block"?"none":"block";
+}
+
+function toggleCamat(){
+  const d=document.getElementById("camat-desc");
+  d.style.display=d.style.display==="block"?"none":"block";
+}
+
+/* COUNTER */
+const counters=document.querySelectorAll(".counter");
+const counterObserver=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el=entry.target;
+      let val=0,target=+el.dataset.target;
+      const inc=target/100;
+      const run=()=>{
+        val+=inc;
+        if(val<target){
+          el.innerText=Math.ceil(val);
+          requestAnimationFrame(run);
+        }else el.innerText=target;
+      };
+      run();counterObserver.unobserve(el);
+    }
+  });
+},{threshold:.5});
+counters.forEach(c=>counterObserver.observe(c));
+
+/* GEO ANIMATION */
+const geo=document.querySelector(".geo");
+const geoObserver=new IntersectionObserver(e=>{
+  if(e[0].isIntersecting){
+    geo.classList.add("show");
+    geoObserver.unobserve(geo);
+  }
+},{threshold:.3});
+geoObserver.observe(geo);
+
+
+/* GEO CARD ANIMATION */
+const geoSection=document.querySelector(".geo");
+const geoObs=new IntersectionObserver(e=>{
+  if(e[0].isIntersecting){
+    geoSection.classList.add("show");
+    geoObs.unobserve(geoSection);
+  }
+},{threshold:.3});
+geoObs.observe(geoSection);
+
+
+
+</script>
+
+<footer>
+  <div class="footer-grid">
+
+    <div>
+      <h4>Kecamatan Purwokerto Utara</h4>
+      <p>Website informasi wilayah dan potensi kecamatan.</p>
+    </div>
+
+    <div>
+      <h4>Navigasi</h4>
+      <a href="#beranda">Beranda</a>
+      <a href="petadesa.html">Peta Desa</a>
+      <a href="kecamatan.html">Peta Kecamatan</a>
+      <a href="tentang.html">Tentang Saya</a>
+
+    </div>
+
+    <div>
+      <h4>Media Sosial</h4>
+      <div class="socials">
+        <a href="#">📘 Facebook</a>
+        <a href="#">📸 Instagram</a>
+        <a href="#">▶️ YouTube</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    © 2026 Kecamatan Purwokerto Utara — All rights reserved By Riko Rahma Ardyansah
+  </div>
+</footer>
+
+
+</body>
+</html>
